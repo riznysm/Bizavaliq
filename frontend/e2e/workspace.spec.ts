@@ -76,6 +76,8 @@ test('imports synthetic data, exports, forecasts, answers locally and signs out'
   })
   await page.getByRole('button', { name: 'Print / Save PDF' }).click()
   expect(await page.locator('body').getAttribute('data-print-invoked')).toBe('true')
+  const pdf = await page.pdf({ format: 'A4' })
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
 
   await page.getByRole('button', { name: 'Dark mode' }).click()
   await expect(page.locator('[data-theme="dark"]')).toBeVisible()

@@ -41,7 +41,7 @@ jobs:
       - name: Migrate and run backend tests using the restricted role
         env:
           DB_HOST: 127.0.0.1
-          DB_PORT: ${{ job.services.postgres.ports[5432] }}
+          DB_PORT: ${{ job.services.postgres.ports['5432'] }}
           DB_NAME: bizavaliq_test_db
           DB_USER: bizavaliq_app
         run: |

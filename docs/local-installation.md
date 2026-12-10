@@ -2,7 +2,7 @@
 
 This guide is for a first-time user. No AI account, API key, cloud database or paid hosting service is needed. Docker runs the web application, PostgreSQL and database migrations on your computer. The application is available only on the local loopback address by default.
 
-**Verification:** The release passed the [Linux Docker CI and Chromium tests](https://github.com/riznysm/Bizavaliq/actions/runs/48548882216), including a clean database and application startup. The Windows and macOS instructions below have been checked against the repository configuration but have not yet been verified on fresh Windows or macOS machines. See the [release review](PROGRESS.md) for evidence and limitations.
+**Verification:** The release passed the [Linux Docker CI and Chromium tests](https://github.com/riznysm/Bizavaliq/actions/runs/48557404567), including a clean database and application startup. The Windows and macOS instructions below have been checked against the repository configuration but have not yet been verified on fresh Windows or macOS machines. See the [release review](PROGRESS.md) for evidence and limitations.
 
 ## 1. Install the prerequisites
 
@@ -10,7 +10,7 @@ This guide is for a first-time user. No AI account, API key, cloud database or p
 - Linux: install [Docker Engine](https://docs.docker.com/engine/install/) and the [Compose v2 plugin](https://docs.docker.com/compose/install/linux/). Start the Docker service and make sure your user has authorized access to the daemon.
 - Have a web browser, a text editor, internet access for the initial build, and enough free disk space for the downloaded images and build cache.
 
-Python, Node.js, PostgreSQL, pgAdmin and Git do not need to be installed separately for the ZIP/Docker method. A native development setup is described in the [README](../README.md#run-from-source).
+Python, Node.js, PostgreSQL, pgAdmin and Git do not need to be installed separately for the ZIP/Docker method. A native development setup is described in the [developer setup guide](developer-setup.md#run-from-source).
 
 Open Windows PowerShell (or a VS Code PowerShell terminal), Terminal on macOS, or your Linux shell. Run:
 
@@ -185,6 +185,20 @@ docker compose -p bizavaliq-final up -d
 Open http://127.0.0.1:8000 and sign in with your existing local account. The named PostgreSQL volume persists across ordinary shutdowns. Keep your .env file and passwords unchanged unless you intentionally rotate the database credentials.
 
 **Data safety:** Do not add `-v` to the down command. That option removes named volumes and can permanently delete your accounts and imported datasets. Do not use Docker volume pruning or factory reset as troubleshooting shortcuts. Moving the source folder does not back up the PostgreSQL volume; back up any valuable data before maintenance or upgrades.
+
+### Optional: one-click startup on Windows
+
+After completing the first-time installation and confirming readiness, start Docker Desktop and double-click [`Start-Bizavaliq.bat`](../Start-Bizavaliq.bat) in the project folder. The script uses its own location, starts the existing application without rebuilding, checks the local readiness endpoint, and opens your default browser. No VS Code or manual terminal commands are required for this daily startup.
+
+To place an icon on your desktop:
+
+1. Locate the batch file inside the extracted project folder.
+2. Right-click it and choose **Show more options → Send to → Desktop (create shortcut)** (or create a shortcut manually).
+3. Double-click the desktop shortcut whenever Docker Desktop is running.
+
+Do not move the original batch file out of the project folder. If you have a custom Compose project name, edit the `set "PROJECT=bizavaliq-final"` line in the batch file using Notepad to match your installation. The launcher does not create an environment file or replace first-time installation. The original personal-path launcher was reported to work by the project author; this portable version has not been independently executed on Windows.
+
+Use the shutdown command above to stop the app and retain your named database volume.
 
 ## 8. Troubleshooting
 

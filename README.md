@@ -1,162 +1,153 @@
 # Bizavaliq
 
-**[Download the latest tested application (ZIP)](https://github.com/riznysm/Bizavaliq/archive/refs/heads/main.zip)** · **[Beginner installation guide](docs/local-installation.md)**
+**AI-powered business intelligence for retail sales and financial analysis.**
 
-> **Local release:** The improved application is now on the default `main` branch. Linux Docker CI and browser tests passed. Fresh Windows/macOS installation and public hosting remain unverified.
+Bizavaliq helps you turn CSV or Excel business records into clear financial reports. Explore revenue, expenses and profit, compare products, forecast future revenue, identify unusual changes and get business guidance from a local knowledge assistant.
 
-Bizavaliq is a business intelligence workspace for turning retail sales records into financial reports. Import product summaries to compare revenue, costs, and margins. Supply a separate monthly history to forecast revenue, investigate unusual changes, and review suggested actions. The project is an educational portfolio application. Financial estimates and guidance require human review.
+Built as a full-stack educational portfolio project by Mohamed Rizny, a Management & Information Technology undergraduate at the University of Kelaniya, Sri Lanka.
 
-## What you can do
+**[Download Bizavaliq (ZIP)](https://github.com/riznysm/Bizavaliq/archive/refs/heads/main.zip)** · **[Step-by-step installation](docs/local-installation.md)** · **[Technical documentation](#documentation)**
 
-- Create an account, sign in, and keep a private library of CSV and Excel datasets.
-- Find profitable and loss-making products, sort and filter the product table, export CSV, and print to PDF.
-- Forecast from synthetic sample data or 24–120 consecutive months of your own history. Compare chronological validation error with a baseline and investigate periods flagged by Isolation Forest.
-- Ask preset questions about the sample business or use the local TF-IDF knowledge assistant for general guidance. These workflows run without an external AI account, model download, or API key.
+[![Bizavaliq CI](https://github.com/riznysm/Bizavaliq/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/riznysm/Bizavaliq/actions/workflows/ci.yml)
 
-![Product summary dashboard using synthetic retail data](docs/screenshots/business-overview.png)
+No external AI account, API key or cloud database is needed for the standard local application. There is no hosted public demo at present.
 
-[Dark-mode revenue forecast](docs/screenshots/revenue-forecast-dark.png) · [Mobile sign-in](docs/screenshots/mobile-sign-in.png)
+![Bizavaliq financial dashboard with synthetic retail data](docs/screenshots/business-overview.png)
 
-## Download and run on your computer
+[Revenue forecasting in dark mode](docs/screenshots/revenue-forecast-dark.png) · [Mobile sign-in](docs/screenshots/mobile-sign-in.png)
 
-**[Download the source ZIP](https://github.com/riznysm/Bizavaliq/archive/refs/heads/main.zip)** · **[Complete step-by-step installation guide](docs/local-installation.md)**
+## Features
 
-The guide covers Docker setup for Windows, macOS and Linux, extracting the correct folder, database passwords, port conflicts, startup and migration checks, the first report, safe shutdown and troubleshooting. No AI subscription, API key or cloud account is required. The verified application was merged in [PR #1](https://github.com/riznysm/Bizavaliq/pull/1). Use the default main branch for the latest local release.
+| Feature | What it does |
+| --- | --- |
+| Accounts and private datasets | Register, sign in and manage your own CSV and Excel imports. |
+| Financial dashboard | View revenue, expenses, profit, margins and product performance. |
+| Revenue forecasting | Estimate future revenue using monthly history and compare validation error against a baseline. |
+| Anomaly detection | Identify unusual historical periods using Isolation Forest. |
+| Business recommendations | Review rule-based suggestions based on observed financial patterns. |
+| Local knowledge assistant | Ask preset sample-business questions or retrieve general guidance using TF-IDF, without an external AI API. |
+| Reports and interface | Download CSV, print or save as PDF, filter products, and switch between light and dark themes. |
 
-Quick start (see the full guide if you are new to Docker):
+## Install and run
 
-1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) or Docker Engine with the Compose v2 plugin (Linux). Extract the ZIP and open a terminal in the folder containing `compose.yaml`.
-2. Copy `.env.example` to `.env` if it does not already exist. In PowerShell, run `Copy-Item .env.example .env`; on macOS/Linux, run `cp .env.example .env`. Open the file in a text editor and set `POSTGRES_PASSWORD` and `DB_PASSWORD` to two different strong random alphanumeric passwords. Keep them private.
-3. Ensure no existing service uses port 8000. Use a new Compose project name if you already have an installation with the name below; use that name consistently for all commands.
-4. Run:
+**First-time users:** Follow the [complete installation guide](docs/local-installation.md) for Windows, macOS and Linux. You only need Docker, a browser, a text editor and internet access for the initial build. VS Code is optional.
+
+### Quick start
+
+1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) or Docker Engine with the Compose v2 plugin (Linux).
+2. [Download the ZIP](https://github.com/riznysm/Bizavaliq/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `compose.yaml`.
+3. Copy `.env.example` to `.env` if it does not already exist. Edit the file in a text editor, filling in `DB_PASSWORD` and `POSTGRES_PASSWORD` with two different strong random alphanumeric passwords. These are file settings, not terminal commands. Keep the file private.
+4. Ensure port 8000 is free and choose an unused Compose project name if you already have an installation. Use the same project name every time. Run these commands in order:
 
    ```sh
    docker compose -p bizavaliq-final config --quiet
    docker compose -p bizavaliq-final build migrate
    docker compose -p bizavaliq-final up -d
-   docker compose -p bizavaliq-final logs migrate
    docker compose -p bizavaliq-final ps -a
    ```
 
-   Expect a healthy database, migration service exited with code 0, and a running app. Check <http://127.0.0.1:8000/health/ready> before opening the application.
-5. Open <http://127.0.0.1:8000>, create an account and sign in. Go to **Datasets → Use sample CSV → Import dataset**.
+5. Expect a healthy database, a migration service that exited with code 0 and a running app. Check [readiness](http://127.0.0.1:8000/health/ready), then open **http://127.0.0.1:8000** on your computer.
 
-Stop with `docker compose -p bizavaliq-final down` and restart with `docker compose -p bizavaliq-final up -d`. Keep the same project name and .env file. **Do not use down with -v**: it can delete your database volume. For existing installations, see the isolation and data-safety guidance in the [installation guide](docs/local-installation.md).
+The link above is a local address: it works only on the computer running Bizavaliq. For detailed commands and troubleshooting, use the [installation guide](docs/local-installation.md).
 
-The Linux Docker CI and browser tests passed. A fresh Windows/macOS installation has not yet been independently verified.
+### Reopen with one click (Windows)
 
-## Run from source
+After the first successful installation, start Docker Desktop and double-click [`Start-Bizavaliq.bat`](Start-Bizavaliq.bat) inside the extracted project folder. It starts the existing Compose application, checks readiness and opens your default browser. It uses its own folder, so you do not need to edit a personal Windows path.
 
-Prerequisites are Python 3.14, Node.js 24, PostgreSQL 17 or later, and the `psql` client. Commands below run from the repository root unless stated otherwise.
+To launch from the desktop, right-click the batch file and choose **Show more options → Send to → Desktop (create shortcut)**. Keep the original batch file in the project folder. If you chose a different Compose project name, update the project name in the batch file to match.
 
-| Step | Windows PowerShell | macOS/Linux |
-|---|---|---|
-| Copy settings | `Copy-Item .env.example .env` | `cp .env.example .env` |
-| Create a venv | `python -m venv .venv` | `python3 -m venv .venv` |
-| Activate | `.\.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
-| Install Python dependencies | `python -m pip install -r requirements.runtime.txt` | Same |
-| Install frontend dependencies | `npm.cmd --prefix frontend ci` | `npm --prefix frontend ci` |
+The portable launcher is a convenience script; it has not been independently tested on Windows. See the [launcher instructions](docs/local-installation.md#optional-one-click-startup-on-windows) for details.
 
-If PowerShell blocks activation, run Python commands with `.\.venv\Scripts\python.exe` directly. Use `psql -h 127.0.0.1 -U postgres -d postgres -W` to connect as a local administrative user (substitute your administrator role if needed). Run these once:
+On any supported operating system, you can also start or stop from the project folder:
 
-```sql
-CREATE DATABASE bizavaliq;
-CREATE ROLE bizavaliq_app LOGIN;
-\password bizavaliq_app
+```sh
+docker compose -p bizavaliq-final up -d
+docker compose -p bizavaliq-final down
 ```
 
-The last line is a `psql` command that prompts for the application password. Put that password in `DB_PASSWORD` in `.env`. Leave the other local database settings unchanged unless you changed the database name or port. Run the migration with the owner connection, using the password prompt through `psql` for role creation and a private libpq password file for the migration. Set up [PostgreSQL's password file](https://www.postgresql.org/docs/current/libpq-pgpass.html) for the owner entry, or use a private client session with a temporary `PGPASSWORD` environment variable.
-
-| Step | Windows PowerShell | macOS/Linux |
-|---|---|---|
-| Configure migration owner | `$env:BIZAVALIQ_MIGRATION_URL = 'postgresql://postgres@127.0.0.1/bizavaliq'` | `export BIZAVALIQ_MIGRATION_URL=postgresql://postgres@127.0.0.1/bizavaliq` |
-| Apply migrations | `python -m backend.setup_database` | Same |
-| Generate legacy sample forecast fixtures | `python -m backend.ml.prepare_sales_data` | Same |
-| Run API | `python -m uvicorn backend.rag_api:app --reload` | Same |
-| Run Vite in another terminal | `npm.cmd --prefix frontend run dev -- --host 127.0.0.1` | `npm --prefix frontend run dev -- --host 127.0.0.1` |
-
-Open <http://127.0.0.1:5173>. Vite proxies `/api` to FastAPI on port 8000. If you want the single-process local build, run the frontend `build` script, set `BIZAVALIQ_FRONTEND_DIR` to the absolute path of `frontend/dist`, and start FastAPI using the same module. Open port 8000 for that build.
+Your local accounts and imported datasets persist in the named database volume. Do not add `-v` to the down command; this can delete the stored data.
 
 ## Try the application
 
-1. Register and then sign in. Open **Datasets** and select **Use sample CSV**, or download [the bundled sample CSV](frontend/public/sample-sales.csv).
-2. Enter a dataset name, select the file and choose **Import dataset**. Imported product summaries require the `name,revenue,expenses` columns, accept CSV and XLSX, and are stored per account in PostgreSQL.
-3. Review the KPIs and use the product table filters. Choose **Download CSV** or **Print / Save PDF**.
-4. Choose **Try sample data** under the history analysis section. To analyse your own history, upload a separate CSV with `date,name,revenue,expenses` and dates such as `2024-01-01`. Its results are returned to the browser and the raw file is not persisted by the application.
-5. Try a business knowledge question, then sign out using the account menu.
+1. Create an account and sign in.
+2. Open **Datasets → Use sample CSV**, enter a dataset name and select **Import dataset**. You can also [download the sample CSV](frontend/public/sample-sales.csv).
+3. Review the financial dashboard, filter products and export a CSV or print to PDF.
+4. In the history analysis section, choose **Try sample data** to explore forecasting and anomaly detection.
+5. Try the local knowledge assistant, switch themes and sign out.
 
-## Engineering
+### Supported data
 
-| Layer | Implementation |
-|---|---|
-| Browser | React, TypeScript, Vite, and local IBM Plex Sans fonts |
-| API | FastAPI and Uvicorn |
-| Persistence | PostgreSQL with Psycopg, versioned SQL, and separate owner and runtime roles |
-| Analysis | Decimal arithmetic for saved reports, Pandas and NumPy, scikit-learn forecasting and isolation forest |
-| Delivery | Single non-root Docker image, Docker Compose, GitHub Actions, optional Render and Neon |
+| Workflow | File format | Required columns |
+| --- | --- | --- |
+| Product summary | CSV or XLSX | `name,revenue,expenses` |
+| Historical analysis | CSV | `date,name,revenue,expenses` |
+
+Historical analysis requires 24–120 consecutive months, using dates such as `2024-01-01`. A product summary is not a time series. Imported product summaries are stored per account; historical analysis results are returned to the browser without persisting the raw history file.
+
+## How it works
 
 ```mermaid
 flowchart LR
-  U["Browser workspace"] --> A["FastAPI"]
+  U["React workspace"] --> A["FastAPI"]
   A --> P["PostgreSQL"]
-  A --> M["Local analysis"]
-  A --> K["Local knowledge"]
+  A --> M["Financial analysis and ML"]
+  A --> K["Local knowledge retrieval"]
 ```
 
-- [Architecture, schema and model methodology](docs/architecture.md)
-- [Security and privacy review](docs/security.md)
-- [Deployment and environment reference](docs/deployment.md)
-- [Design research and interface changes](docs/design.md)
-- [Release findings and verification](docs/PROGRESS.md)
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, IBM Plex Sans |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | PostgreSQL, Psycopg, SQL migrations |
+| Analytics and ML | Decimal, Pandas, NumPy, scikit-learn |
+| Local AI | TF-IDF, cosine similarity and rule-based guidance |
+| Delivery | Docker, Docker Compose, GitHub Actions |
+
+Revenue forecasting uses chronological validation, comparing linear regression with a baseline. Isolation Forest flags unusual periods for human review. The local assistant retrieves guidance from a curated knowledge library; it is not a general-purpose generative AI chatbot. Optional Gemini and vector experiments are disabled by default.
 
 ## Repository layout
 
 | Path | Purpose |
-|---|---|
-| `frontend/` | React workspace, assets, frontend configuration and browser tests |
-| `backend/` | FastAPI routes, authentication, data access, analytics, ML and automated tests |
-| `database/` | PostgreSQL initialization, versioned migrations and schema checks |
-| `docs/` | Installation, architecture, security, design, deployment and verification documentation |
-| `.github/workflows/` | Automated backend, frontend and Docker checks |
-| `Dockerfile`, `compose.yaml`, `.env.example` | Reproducible local setup |
-| `render.yaml` | Optional hosting blueprint; no live service is currently available |
+| --- | --- |
+| `frontend/` | React interface, sample CSV and browser tests |
+| `backend/` | API, authentication, data access, analytics and ML |
+| `database/` | Five SQL migrations and schema checks |
+| `docs/` | Installation, architecture, security and design documentation |
+| `.github/workflows/` | Automated CI |
+| `Dockerfile`, `compose.yaml`, `.env.example` | Local setup |
+| `Start-Bizavaliq.bat` | Windows startup shortcut target |
+| `render.yaml` | Optional hosting blueprint |
 
-The original learning utilities (`backend/account_lab.py`, `backend/pandas_lab.py`, `backend/database_test.py`, `backend/main.py` and `backend/import_dataset.py`) are retained for educational reference. They are not needed to start the application. Some expect a separately configured local database or a local sample file. Use the Docker installation guide for the supported first-time workflow.
+Original learning scripts in the backend are retained for educational reference; they are not required for the Docker application.
 
-## Checks
+## Testing and security
 
-Use an isolated `bizavaliq_test_db` and set `DB_NAME` to that exact name before running the backend suite. Create it as the database owner, reuse the restricted test role within the isolated PostgreSQL instance, and migrate it with an owner URL that points to the test database.
+The local application release passed the [backend, frontend and Docker CI checks](https://github.com/riznysm/Bizavaliq/actions/runs/48557404567), including Chromium browser testing. The earlier engineering review recorded 83 backend tests, 18 live HTTP checks and two Chromium scenarios. See [verification results](docs/PROGRESS.md) for scope and limitations.
 
-```text
-python -m unittest backend.test_api backend.test_assistant_service backend.test_business_analysis backend.test_deployment backend.test_rag backend.test_release backend.test_sample_assistant backend.test_security backend.test_sessions
-```
+Security measures include Argon2id password hashing, revocable sessions, account-specific dataset authorization, upload limits and separate PostgreSQL owner/runtime roles. The application is an educational project, not a production financial advisory service.
 
-From the frontend folder, use `npm.cmd run lint` and `npm.cmd run build` on Windows. On macOS and Linux substitute `npm`. Against a disposable local app at port 8000, install Chromium with `npx.cmd playwright install chromium` and run `npx.cmd playwright test` on Windows. Use `npx` on macOS and Linux. The browser tests create synthetic accounts and records.
+## Documentation
 
-### Troubleshooting
+- [Installation and troubleshooting](docs/local-installation.md) — first-time setup, daily startup and safe shutdown.
+- [Architecture and model methodology](docs/architecture.md) — components, schema and analytical approach.
+- [Developer setup and testing](docs/developer-setup.md) — native Python/Node/PostgreSQL setup and test commands.
+- [Security and privacy](docs/security.md) — controls and known limitations.
+- [Design research](docs/design.md) — interface decisions.
+- [Deployment](docs/deployment.md) — optional cloud configuration.
+- [Engineering review and verification](docs/PROGRESS.md) — recorded results and outstanding checks.
 
-| Symptom | Check |
-|---|---|
-| Readiness returns 503 | Verify credentials, connectivity, the target database, and migration output. |
-| Import or sign-in returns 403 | Use the documented URL, or list the exact frontend origin in `BIZAVALIQ_TRUSTED_ORIGINS`. |
-| Forecast requires more data | Use complete, consecutive months and the first day of each month. Product summary uploads have no time series. |
-| The hosted sign-in cookie is missing | Use HTTPS and the final canonical origin. |
-| Compose fails on an initialized volume after a password edit | The initial credentials are already stored in PostgreSQL. Change the role password and synchronize the environment setting. |
+## Run from source
 
-## Hosted demo status
+Developers who prefer not to use Docker can follow the [native setup instructions](docs/developer-setup.md#run-from-source).
 
-There is no public demo URL. Render required payment information to create the Free web service in this workspace, so deployment stopped before the app went live. The local Docker setup above runs the full application independently of Render or Neon.
+## Status and limitations
 
-The hosting configuration is in [render.yaml](render.yaml), and the [deployment guide](docs/deployment.md) covers service limits and the checks required before adding a live URL.
-
-## Limitations and next steps
-
-The assistant searches a curated knowledge library, and sample questions refer to synthetic data. Model error depends on the input time series and cannot guarantee future performance. Public registration lacks email verification, MFA, and account recovery. The hosted demo configuration limits registrations and imports. Self-service account and dataset deletion are future work. Use synthetic data for public demonstrations.
+The full application is available for local use. Public hosting stopped when the free hosting provider required payment information; no public demo URL was created. The Linux CI has passed, but full fresh Windows and macOS verification has not been independently recorded. Forecasts are estimates, not guarantees. Email verification, MFA, account recovery and self-service account/dataset deletion are not implemented. Use synthetic data for public demos.
 
 ## Author
 
-**Mohamed Rizny** · B.Sc. (Hons.) in Management & Information Technology, University of Kelaniya, Sri Lanka.
+**Mohamed Rizny** — B.Sc. (Hons.) in Management & Information Technology, University of Kelaniya, Sri Lanka.
 
 [GitHub](https://github.com/riznysm) · [Portfolio](https://riznysm.me)
 
-IBM Plex Sans and the linked dependencies are distributed under their own licenses. No project license has been selected by the author.
+IBM Plex Sans and the linked dependencies have their own licenses. No project license has been selected by the author.

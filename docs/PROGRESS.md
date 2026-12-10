@@ -4,7 +4,7 @@
 - **Review branch** · `codex/bizavaliq-release`
 - **Reviewed** · 10 December 2026
 
-The release branch is public in [pull request #1](https://github.com/riznysm/Bizavaliq/pull/1). The verified release files were transferred to GitHub with matching Git tree hashes.
+The release branch was reviewed in [pull request #1](https://github.com/riznysm/Bizavaliq/pull/1), which is now merged into main. The verified release files were transferred to GitHub with matching Git tree hashes.
 
 ## Before and after
 
@@ -40,7 +40,7 @@ The release branch is public in [pull request #1](https://github.com/riznysm/Biz
 | Demo controls | The demo profile limits registrations to 100 accounts, each account to four datasets, and each dataset to 500 products. API tests reject excess accounts and imports. The Docker browser job ran with demo mode enabled. |
 | Cloud database | The separate Neon Free project in Singapore contains all five migrations. A smoke transaction exercised the restricted role's import and session permissions and rolled back its records. |
 | Deployment blocker | Render returned HTTP 402 for the Free service request and required payment information. No service was created. The database runtime role was returned to `NOLOGIN` with no password. There is no verified public URL or Render-to-Neon runtime connection. |
-| Public deployment readiness | Local and container checks passed. Public HTTPS, real hosting memory and cold starts, end-to-end browser workflows on Render, and deployment at the actual plan limits still require verification. The PR remains a draft. |
+| Public deployment readiness | Local and container checks passed. Public HTTPS, real hosting memory and cold starts, end-to-end browser workflows on Render, and deployment at the actual plan limits still require verification. The PR has been merged for the local release; public hosting remains unverified. |
 
 Use synthetic data when recording or sharing the app. Keep cloud AI disabled. See the [hosting runbook](deployment.md) and [security limitations](security.md).
 
@@ -55,3 +55,7 @@ Use synthetic data when recording or sharing the app. Keep cloud AI disabled. Se
 - [x] Provision and verify the restricted Neon database.
 - [x] Attempt the authorized Render Free deployment and stop when payment information is required.
 - [ ] Confirm Free provisioning without payment details, then deploy and run the public HTTPS checks.
+
+## Local release handoff
+
+The application and installation documentation were merged into `main` after the [release branch CI run](https://github.com/riznysm/Bizavaliq/actions/runs/48556536472) completed successfully in all three jobs. The default branch now contains the full local application. Download its source ZIP or follow the [beginner installation guide](local-installation.md). A fresh Windows/macOS installation and public hosted HTTPS checks are still outstanding. No public service has been deployed. The local release is not a claim of commercial production readiness.

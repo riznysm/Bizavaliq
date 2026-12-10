@@ -24,7 +24,7 @@ The first two commands should show version information and the third should show
 
 ## 2. Download and extract the correct version
 
-1. Open the [release branch](https://github.com/riznysm/Bizavaliq/tree/codex/bizavaliq-release) and choose **Code → Download ZIP**, or [download the release branch ZIP directly](https://github.com/riznysm/Bizavaliq/archive/refs/heads/codex/bizavaliq-release.zip).
+1. Open the [GitHub repository](https://github.com/riznysm/Bizavaliq) on its default main branch and choose **Code → Download ZIP**, or [download the main branch ZIP directly](https://github.com/riznysm/Bizavaliq/archive/refs/heads/main.zip).
 2. On Windows, right-click the downloaded ZIP, choose **Extract All**, and extract it. On macOS, double-click the ZIP in Finder; on Linux use your archive manager. Do not run the application from inside the compressed archive.
 3. Move or rename the extracted project folder to a convenient location. Keep any earlier Bizavaliq installation intact. A suggested Windows path is `C:\Users\<your-user-name>\Bizavaliq-Final`.
 4. Open a terminal in the folder that directly contains `compose.yaml`, `Dockerfile`, `README.md`, `.env.example`, and the `backend`, `frontend`, and `database` directories. If the extraction created a nested folder, enter the inner project folder.
@@ -47,10 +47,10 @@ ls -l compose.yaml .env.example README.md
 
 The Windows checks should all return `True`; the Unix command should list the three files. Adjust the path if you extracted elsewhere.
 
-If you prefer Git instead of a ZIP, clone the draft release explicitly into a new folder:
+If you prefer Git instead of a ZIP, clone the main branch explicitly into a new folder:
 
 ```sh
-git clone --branch codex/bizavaliq-release https://github.com/riznysm/Bizavaliq.git Bizavaliq-Final
+git clone --branch main https://github.com/riznysm/Bizavaliq.git Bizavaliq-Final
 cd Bizavaliq-Final
 ```
 

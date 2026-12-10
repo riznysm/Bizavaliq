@@ -1,8 +1,8 @@
 # Bizavaliq
 
-**[Download the latest tested application (ZIP)](https://github.com/riznysm/Bizavaliq/archive/refs/heads/codex/bizavaliq-release.zip)** · **[Beginner installation guide](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/local-installation.md)**
+**[Download the latest tested application (ZIP)](https://github.com/riznysm/Bizavaliq/archive/refs/heads/main.zip)** · **[Beginner installation guide](docs/local-installation.md)**
 
-> **Release preview:** The improved application is on `codex/bizavaliq-release` ([draft PR #1](https://github.com/riznysm/Bizavaliq/pull/1)). The default `main` branch still contains the earlier application code. This README describes the release preview; download the linked ZIP, not the default branch ZIP. The Linux Docker CI passed; fresh Windows/macOS installation and public hosting remain unverified.
+> **Local release:** The improved application is now on the default `main` branch. Linux Docker CI and browser tests passed. Fresh Windows/macOS installation and public hosting remain unverified.
 
 Bizavaliq is a business intelligence workspace for turning retail sales records into financial reports. Import product summaries to compare revenue, costs, and margins. Supply a separate monthly history to forecast revenue, investigate unusual changes, and review suggested actions. The project is an educational portfolio application. Financial estimates and guidance require human review.
 
@@ -13,15 +13,15 @@ Bizavaliq is a business intelligence workspace for turning retail sales records 
 - Forecast from synthetic sample data or 24–120 consecutive months of your own history. Compare chronological validation error with a baseline and investigate periods flagged by Isolation Forest.
 - Ask preset questions about the sample business or use the local TF-IDF knowledge assistant for general guidance. These workflows run without an external AI account, model download, or API key.
 
-![Product summary dashboard using synthetic retail data](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/screenshots/business-overview.png?raw=true)
+![Product summary dashboard using synthetic retail data](docs/screenshots/business-overview.png)
 
-[Dark-mode revenue forecast](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/screenshots/revenue-forecast-dark.png) · [Mobile sign-in](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/screenshots/mobile-sign-in.png)
+[Dark-mode revenue forecast](docs/screenshots/revenue-forecast-dark.png) · [Mobile sign-in](docs/screenshots/mobile-sign-in.png)
 
 ## Download and run on your computer
 
-**[Download the release branch ZIP](https://github.com/riznysm/Bizavaliq/archive/refs/heads/codex/bizavaliq-release.zip)** · **[Complete step-by-step installation guide](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/local-installation.md)**
+**[Download the source ZIP](https://github.com/riznysm/Bizavaliq/archive/refs/heads/main.zip)** · **[Complete step-by-step installation guide](docs/local-installation.md)**
 
-The guide covers Docker setup for Windows, macOS and Linux, extracting the correct folder, database passwords, port conflicts, startup and migration checks, the first report, safe shutdown and troubleshooting. No AI subscription, API key or cloud account is required. The release is still under review in [PR #1](https://github.com/riznysm/Bizavaliq/pull/1); use the release branch rather than the older main branch until it is merged.
+The guide covers Docker setup for Windows, macOS and Linux, extracting the correct folder, database passwords, port conflicts, startup and migration checks, the first report, safe shutdown and troubleshooting. No AI subscription, API key or cloud account is required. The verified application was merged in [PR #1](https://github.com/riznysm/Bizavaliq/pull/1). Use the default main branch for the latest local release.
 
 Quick start (see the full guide if you are new to Docker):
 
@@ -41,7 +41,7 @@ Quick start (see the full guide if you are new to Docker):
    Expect a healthy database, migration service exited with code 0, and a running app. Check <http://127.0.0.1:8000/health/ready> before opening the application.
 5. Open <http://127.0.0.1:8000>, create an account and sign in. Go to **Datasets → Use sample CSV → Import dataset**.
 
-Stop with `docker compose -p bizavaliq-final down` and restart with `docker compose -p bizavaliq-final up -d`. Keep the same project name and .env file. **Do not use down with -v**: it can delete your database volume. For existing installations, see the isolation and data-safety guidance in the [installation guide](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/local-installation.md).
+Stop with `docker compose -p bizavaliq-final down` and restart with `docker compose -p bizavaliq-final up -d`. Keep the same project name and .env file. **Do not use down with -v**: it can delete your database volume. For existing installations, see the isolation and data-safety guidance in the [installation guide](docs/local-installation.md).
 
 The Linux Docker CI and browser tests passed. A fresh Windows/macOS installation has not yet been independently verified.
 
@@ -79,7 +79,7 @@ Open <http://127.0.0.1:5173>. Vite proxies `/api` to FastAPI on port 8000. If yo
 
 ## Try the application
 
-1. Register and then sign in. Open **Datasets** and select **Use sample CSV**, or download [the bundled sample CSV](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/frontend/public/sample-sales.csv).
+1. Register and then sign in. Open **Datasets** and select **Use sample CSV**, or download [the bundled sample CSV](frontend/public/sample-sales.csv).
 2. Enter a dataset name, select the file and choose **Import dataset**. Imported product summaries require the `name,revenue,expenses` columns, accept CSV and XLSX, and are stored per account in PostgreSQL.
 3. Review the KPIs and use the product table filters. Choose **Download CSV** or **Print / Save PDF**.
 4. Choose **Try sample data** under the history analysis section. To analyse your own history, upload a separate CSV with `date,name,revenue,expenses` and dates such as `2024-01-01`. Its results are returned to the browser and the raw file is not persisted by the application.
@@ -103,11 +103,25 @@ flowchart LR
   A --> K["Local knowledge"]
 ```
 
-- [Architecture, schema and model methodology](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/architecture.md)
-- [Security and privacy review](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/security.md)
-- [Deployment and environment reference](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/deployment.md)
-- [Design research and interface changes](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/design.md)
-- [Release findings and verification](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/PROGRESS.md)
+- [Architecture, schema and model methodology](docs/architecture.md)
+- [Security and privacy review](docs/security.md)
+- [Deployment and environment reference](docs/deployment.md)
+- [Design research and interface changes](docs/design.md)
+- [Release findings and verification](docs/PROGRESS.md)
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `frontend/` | React workspace, assets, frontend configuration and browser tests |
+| `backend/` | FastAPI routes, authentication, data access, analytics, ML and automated tests |
+| `database/` | PostgreSQL initialization, versioned migrations and schema checks |
+| `docs/` | Installation, architecture, security, design, deployment and verification documentation |
+| `.github/workflows/` | Automated backend, frontend and Docker checks |
+| `Dockerfile`, `compose.yaml`, `.env.example` | Reproducible local setup |
+| `render.yaml` | Optional hosting blueprint; no live service is currently available |
+
+The original learning utilities (`backend/account_lab.py`, `backend/pandas_lab.py`, `backend/database_test.py`, `backend/main.py` and `backend/import_dataset.py`) are retained for educational reference. They are not needed to start the application. Some expect a separately configured local database or a local sample file. Use the Docker installation guide for the supported first-time workflow.
 
 ## Checks
 
@@ -133,7 +147,7 @@ From the frontend folder, use `npm.cmd run lint` and `npm.cmd run build` on Wind
 
 There is no public demo URL. Render required payment information to create the Free web service in this workspace, so deployment stopped before the app went live. The local Docker setup above runs the full application independently of Render or Neon.
 
-The hosting configuration is in [render.yaml](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/render.yaml), and the [deployment guide](https://github.com/riznysm/Bizavaliq/blob/codex/bizavaliq-release/docs/deployment.md) covers service limits and the checks required before adding a live URL.
+The hosting configuration is in [render.yaml](render.yaml), and the [deployment guide](docs/deployment.md) covers service limits and the checks required before adding a live URL.
 
 ## Limitations and next steps
 

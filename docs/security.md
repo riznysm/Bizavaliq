@@ -18,6 +18,6 @@
 
 Use synthetic records for any public deployment. Email ownership is unverified, and there is no MFA, password recovery, account deletion interface, tenant administration, or independent penetration test. Duplicate signup responses can reveal whether an address is registered. A global in-memory limiter resets on restart and cannot coordinate multiple instances. HTTPS is supplied by the hosting platform or a separately configured reverse proxy. The hosted demo configuration limits registrations to 100 accounts, with four datasets per account and 500 products per dataset. Monitor free-tier memory and database usage before advertising a live demo.
 
-Rotate the local PostgreSQL password previously shared in an environment upload, then update only the private local configuration. Check PostgreSQL account memberships during the rotation and change other credentials wherever the same password was reused.
+Rotate any database password that has been shared outside private runtime configuration. Update only the private local configuration, check account memberships, and rotate other credentials wherever the same password was reused.
 
 Cloud AI and vector retrieval are off by default and have no frontend controls. The opt-in API experiment accepts only explicit requests with consent. Keep it off on public demos. Enabling it may send the user's entered question and curated reference text to an external provider and may consume paid quota. Never supply private data to that experimental route.

@@ -15,28 +15,31 @@ Bizavaliq is a business intelligence workspace for turning retail sales records 
 
 ## Download and run on your computer
 
-Docker Desktop is the simplest way to run Bizavaliq on Windows or macOS. On Linux, use Docker Engine with the Compose v2 plugin. The source download contains the project and its instructions.
+**[Download the release branch ZIP](https://github.com/riznysm/Bizavaliq/archive/refs/heads/codex/bizavaliq-release.zip)** · **[Complete step-by-step installation guide](docs/local-installation.md)**
 
-1. Open the repository on GitHub, choose the green **Code** button, then **Download ZIP**. If you are reviewing the draft release, select the `codex/bizavaliq-release` branch first. Extract the ZIP and open a terminal in the folder that contains `compose.yaml`. If you use Git instead, run `git clone https://github.com/riznysm/Bizavaliq.git` and `cd Bizavaliq`.
-2. Start Docker. In Windows PowerShell, run these commands from the extracted folder. On macOS or Linux, run `cp .env.example .env` and open `.env` in a text editor instead.
+The guide covers Docker setup for Windows, macOS and Linux, extracting the correct folder, database passwords, port conflicts, startup and migration checks, the first report, safe shutdown and troubleshooting. No AI subscription, API key or cloud account is required. The release is still under review in [PR #1](https://github.com/riznysm/Bizavaliq/pull/1); use the release branch rather than the older main branch until it is merged.
 
-   ```powershell
-   Copy-Item .env.example .env
-   notepad .env
+Quick start (see the full guide if you are new to Docker):
+
+1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) or Docker Engine with the Compose v2 plugin (Linux). Extract the ZIP and open a terminal in the folder containing `compose.yaml`.
+2. Copy `.env.example` to `.env` if it does not already exist. In PowerShell, run `Copy-Item .env.example .env`; on macOS/Linux, run `cp .env.example .env`. Open the file in a text editor and set `POSTGRES_PASSWORD` and `DB_PASSWORD` to two different strong random alphanumeric passwords. Keep them private.
+3. Ensure no existing service uses port 8000. Use a new Compose project name if you already have an installation with the name below; use that name consistently for all commands.
+4. Run:
+
+   ```sh
+   docker compose -p bizavaliq-final config --quiet
+   docker compose -p bizavaliq-final build migrate
+   docker compose -p bizavaliq-final up -d
+   docker compose -p bizavaliq-final logs migrate
+   docker compose -p bizavaliq-final ps -a
    ```
 
-3. Set `POSTGRES_PASSWORD` and `DB_PASSWORD` to two different random local passwords. Random alphanumeric values work without extra quoting. Save the file as `.env` and keep those passwords private.
-4. Build the app image and start the database, migration job, and web app.
+   Expect a healthy database, migration service exited with code 0, and a running app. Check <http://127.0.0.1:8000/health/ready> before opening the application.
+5. Open <http://127.0.0.1:8000>, create an account and sign in. Go to **Datasets → Use sample CSV → Import dataset**.
 
-   ```text
-   docker compose build migrate
-   docker compose up -d
-   docker compose logs migrate
-   ```
+Stop with `docker compose -p bizavaliq-final down` and restart with `docker compose -p bizavaliq-final up -d`. Keep the same project name and .env file. **Do not use down with -v**: it can delete your database volume. For existing installations, see the isolation and data-safety guidance in the [installation guide](docs/local-installation.md).
 
-5. Open <http://127.0.0.1:8000>. Choose **Create an account**, then sign in with your new account. Go to **Datasets**, choose **Use sample CSV**, then **Import dataset** to see your first report. Use **Download sample CSV** to save a copy.
-
-Use `docker compose down` to stop the app. The database stays in a named volume, so the same account and datasets are available the next time you run `docker compose up -d`. Each local installation has its own database. A hosted account and a local account are separate.
+The Linux Docker CI and browser tests passed. A fresh Windows/macOS installation has not yet been independently verified.
 
 ## Run from source
 

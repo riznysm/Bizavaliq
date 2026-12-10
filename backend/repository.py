@@ -2,6 +2,7 @@
 from decimal import Decimal
 
 from backend.database import get_connection
+from backend.config import DEMO_MODE, DEMO_DATASET_LIMIT, DEMO_PRODUCT_LIMIT, DemoCapacityError
 
 
 MAX_AMOUNT = Decimal("999999999999.99")
@@ -36,6 +37,9 @@ def save_dataset(
             "Invalid dataset owner."
         )
 
+
+    if DEMO_MODE and len(products) > DEMO_PRODUCT_LIMIT:
+        raise DemoCapacityError(f"Use up to {DEMO_PRODUCT_LIMIT} products per demo dataset.")
 
     for product in products:
 
@@ -82,6 +86,16 @@ def save_dataset(
     with get_connection() as connection:
 
         with connection.cursor() as cursor:
+
+            if DEMO_MODE:
+                # One lock per owner protects the quota from concurrent imports.
+                cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", (813331003, owner_user_id))
+                cursor.execute(
+                    "SELECT count(*) FROM public.datasets WHERE owner_user_id = %s",
+                    (owner_user_id,),
+                )
+                if cursor.fetchone()[0] >= DEMO_DATASET_LIMIT:
+                    raise DemoCapacityError(f"Each demo account can import up to {DEMO_DATASET_LIMIT} datasets.")
 
             cursor.execute(
                 """

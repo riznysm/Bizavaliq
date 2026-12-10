@@ -5,6 +5,7 @@ import unittest
 from uuid import uuid4
 from decimal import Decimal
 from io import BytesIO
+from unittest.mock import patch
 
 from openpyxl import Workbook
 
@@ -956,6 +957,35 @@ class ApiIntegrationTests(unittest.TestCase):
 
         self.login(self.email_b)
         self.assertEqual(self.client.get(analytics_url).status_code, 404)
+
+
+    def test_demo_capacity_rejects_registration_at_limit(self):
+        with patch("backend.account_repository.DEMO_MODE", True), patch(
+            "backend.account_repository.DEMO_ACCOUNT_LIMIT", 1
+        ):
+            response = self.client.post(
+                "/api/auth/register",
+                json={
+                    "full_name": "Capacity Test",
+                    "email": f"capacity-{uuid4()}@example.com",
+                    "password": TEST_PASSWORD,
+                },
+                headers={"Origin": TRUSTED_ORIGIN},
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("account limit", response.json()["detail"])
+
+    def test_demo_capacity_rejects_excess_products_and_datasets(self):
+        self.login(self.email_a)
+        with patch("backend.repository.DEMO_MODE", True):
+            with patch("backend.repository.DEMO_PRODUCT_LIMIT", 1):
+                products = self.upload()
+            with patch("backend.repository.DEMO_DATASET_LIMIT", 1):
+                datasets = self.upload()
+        self.assertEqual(products.status_code, 409)
+        self.assertIn("products", products.json()["detail"])
+        self.assertEqual(datasets.status_code, 409)
+        self.assertIn("datasets", datasets.json()["detail"])
 
 
 if __name__ == "__main__":

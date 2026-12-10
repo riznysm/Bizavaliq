@@ -13,24 +13,30 @@ Bizavaliq is a business intelligence workspace for turning retail sales records 
 
 [Dark-mode revenue forecast](docs/screenshots/revenue-forecast-dark.png) · [Mobile sign-in](docs/screenshots/mobile-sign-in.png)
 
-## Run with Docker
+## Download and run on your computer
 
-Install Docker with Compose v2 and clone the repository:
+Docker Desktop is the simplest way to run Bizavaliq on Windows or macOS. On Linux, use Docker Engine with the Compose v2 plugin. The source download contains the project and its instructions.
 
-```text
-git clone https://github.com/riznysm/Bizavaliq.git
-cd Bizavaliq
-```
+1. Open the repository on GitHub, choose the green **Code** button, then **Download ZIP**. If you are reviewing the draft release, select the `codex/bizavaliq-release` branch first. Extract the ZIP and open a terminal in the folder that contains `compose.yaml`. If you use Git instead, run `git clone https://github.com/riznysm/Bizavaliq.git` and `cd Bizavaliq`.
+2. Start Docker. In Windows PowerShell, run these commands from the extracted folder. On macOS or Linux, run `cp .env.example .env` and open `.env` in a text editor instead.
 
-Copy `.env.example` to `.env` using `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in macOS/Linux. Set independent random values for `POSTGRES_PASSWORD` and `DB_PASSWORD` in the local file. Docker Compose performs interpolation, so random alphanumeric values are convenient.
+   ```powershell
+   Copy-Item .env.example .env
+   notepad .env
+   ```
 
-```text
-docker compose build migrate
-docker compose up -d
-docker compose logs migrate
-```
+3. Set `POSTGRES_PASSWORD` and `DB_PASSWORD` to two different random local passwords. Random alphanumeric values work without extra quoting. Save the file as `.env` and keep those passwords private.
+4. Build the app image and start the database, migration job, and web app.
 
-Open <http://127.0.0.1:8000>. The database is stored in a named volume and is accessible only to containers on the Compose network. Use `docker compose down` to stop without deleting your local data. Change an initialized database password with PostgreSQL role management and update the corresponding environment setting.
+   ```text
+   docker compose build migrate
+   docker compose up -d
+   docker compose logs migrate
+   ```
+
+5. Open <http://127.0.0.1:8000>. Choose **Create an account**, then sign in with your new account. Go to **Datasets**, choose **Use sample CSV**, then **Import dataset** to see your first report. Use **Download sample CSV** to save a copy.
+
+Use `docker compose down` to stop the app. The database stays in a named volume, so the same account and datasets are available the next time you run `docker compose up -d`. Each local installation has its own database. A hosted account and a local account are separate.
 
 ## Run from source
 
@@ -66,7 +72,7 @@ Open <http://127.0.0.1:5173>. Vite proxies `/api` to FastAPI on port 8000. If yo
 
 ## Try the application
 
-1. Register and then sign in. Open **Datasets** and download or import [the bundled sample CSV](frontend/public/sample-sales.csv).
+1. Register and then sign in. Open **Datasets** and select **Use sample CSV**, or download [the bundled sample CSV](frontend/public/sample-sales.csv).
 2. Enter a dataset name, select the file and choose **Import dataset**. Imported product summaries require the `name,revenue,expenses` columns, accept CSV and XLSX, and are stored per account in PostgreSQL.
 3. Review the KPIs and use the product table filters. Choose **Download CSV** or **Print / Save PDF**.
 4. Choose **Try sample data** under the history analysis section. To analyse your own history, upload a separate CSV with `date,name,revenue,expenses` and dates such as `2024-01-01`. Its results are returned to the browser and the raw file is not persisted by the application.
@@ -118,7 +124,7 @@ From the frontend folder, use `npm.cmd run lint` and `npm.cmd run build` on Wind
 
 ## Limitations and next steps
 
-The assistant searches a curated knowledge library, and sample questions refer to synthetic data. Model error depends on the input time series and cannot guarantee future performance. Public registration lacks email verification, MFA, and account recovery. Per-user storage quotas and user-facing data deletion are future work. Use synthetic data for public demonstrations.
+The assistant searches a curated knowledge library, and sample questions refer to synthetic data. Model error depends on the input time series and cannot guarantee future performance. Public registration lacks email verification, MFA, and account recovery. The hosted demo configuration limits registrations and imports. Self-service account and dataset deletion are future work. Use synthetic data for public demonstrations.
 
 ## Author
 

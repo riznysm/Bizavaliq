@@ -5,7 +5,6 @@ import path from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-const sampleFile = path.resolve('public/sample-sales.csv')
 const screenshotDir = process.env.BIZAVALIQ_SCREENSHOT_DIR
 const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
@@ -53,8 +52,9 @@ test('imports synthetic data, exports, forecasts, answers locally and signs out'
   await expect(page.getByRole('heading', { name: 'No datasets yet' })).toBeVisible()
 
   await page.getByRole('navigation').getByRole('button', { name: 'Datasets' }).click()
+  await page.getByRole('button', { name: 'Use sample CSV' }).click()
+  await expect(page.getByLabel('Dataset name')).toHaveValue('sample sales')
   await page.getByLabel('Dataset name').fill('Sample retail sales')
-  await page.locator('input[type="file"]').setInputFiles(sampleFile)
   await page.getByRole('button', { name: 'Import dataset', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Product performance' })).toBeVisible()
 

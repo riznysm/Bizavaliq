@@ -16,7 +16,7 @@
 
 ## Release constraints
 
-Use synthetic records for any public deployment. Email ownership is unverified, and there is no MFA, password recovery, per-user storage cap, account deletion interface, tenant administration, or independent penetration test. Duplicate signup responses can reveal whether an address is registered. A global in-memory limiter resets on restart and cannot coordinate multiple instances. HTTPS is supplied by the hosting platform or a separately configured reverse proxy. Monitor free-tier memory and database usage before advertising a live demo.
+Use synthetic records for any public deployment. Email ownership is unverified, and there is no MFA, password recovery, account deletion interface, tenant administration, or independent penetration test. Duplicate signup responses can reveal whether an address is registered. A global in-memory limiter resets on restart and cannot coordinate multiple instances. HTTPS is supplied by the hosting platform or a separately configured reverse proxy. The hosted demo configuration limits registrations to 100 accounts, with four datasets per account and 500 products per dataset. Monitor free-tier memory and database usage before advertising a live demo.
 
 Rotate the local PostgreSQL password previously shared in an environment upload, then update only the private local configuration. Check PostgreSQL account memberships during the rotation and change other credentials wherever the same password was reused.
 

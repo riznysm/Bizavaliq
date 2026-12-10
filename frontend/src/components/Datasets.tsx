@@ -37,9 +37,11 @@ export default function Datasets({
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
+  const [loadingSample, setLoadingSample] = useState(false)
+  const busy = uploading || loadingSample
 
 
-  function selectFiles(files: FileList | null) {
+  function selectFiles(files: ArrayLike<File> | null) {
 
     if (!files?.length || uploading) return
 
@@ -88,7 +90,26 @@ export default function Datasets({
 
     setDragging(false)
 
-    selectFiles(event.dataTransfer.files)
+    if (!busy) selectFiles(event.dataTransfer.files)
+  }
+
+
+  async function loadSample() {
+    setLoadingSample(true)
+    setError('')
+
+    try {
+      const response = await fetch('/sample-sales.csv')
+      if (!response.ok) throw new Error('Sample data unavailable')
+      const sample = new File([await response.blob()], 'sample-sales.csv', {
+        type: 'text/csv',
+      })
+      selectFiles([sample])
+    } catch {
+      setError('Unable to load the sample. Try again or download the sample CSV.')
+    } finally {
+      setLoadingSample(false)
+    }
   }
 
 
@@ -98,7 +119,7 @@ export default function Datasets({
 
     event.preventDefault()
 
-    if (uploading) return
+    if (busy) return
 
     setError('')
 
@@ -184,7 +205,7 @@ export default function Datasets({
             }
             placeholder="e.g. December sales"
             maxLength={150}
-            disabled={uploading}
+            disabled={busy}
             required
           />
 
@@ -199,9 +220,9 @@ export default function Datasets({
               event.preventDefault()
 
               event.dataTransfer.dropEffect =
-                uploading ? 'none' : 'copy'
+                busy ? 'none' : 'copy'
 
-              if (!uploading) {
+              if (!busy) {
                 setDragging(true)
               }
             }}
@@ -229,7 +250,7 @@ export default function Datasets({
               accept=".csv,.xlsx"
               aria-label="Choose business data file"
               aria-describedby="file-requirements"
-              disabled={uploading}
+              disabled={busy}
 
               onChange={event => {
 
@@ -296,7 +317,7 @@ export default function Datasets({
               <button
                 className="secondary-button"
                 type="button"
-                disabled={uploading}
+                disabled={busy}
                 onClick={() => {
 
                   setFile(null)
@@ -334,15 +355,15 @@ export default function Datasets({
 
             </small>
 
-            <a
-              className="text-link"
-              href="/sample-sales.csv"
-              download
-            >
+            <div className="actions">
+              <button className="secondary-button" type="button" disabled={busy} onClick={() => void loadSample()}>
+                Use sample CSV
+              </button>
 
-              Download sample CSV
-
-            </a>
+              <a className="text-link" href="/sample-sales.csv" download>
+                Download sample CSV
+              </a>
+            </div>
 
           </div>
 
@@ -350,7 +371,7 @@ export default function Datasets({
           <button
             className="primary-button"
             type="submit"
-            disabled={uploading || !file}
+            disabled={busy || !file}
           >
 
             {uploading
@@ -359,6 +380,8 @@ export default function Datasets({
 
           </button>
 
+
+          {loadingSample && <p className="muted" role="status">Loading the sample CSV.</p>}
 
           {uploading && (
 
@@ -439,7 +462,7 @@ export default function Datasets({
 
             <button
               className="secondary-button"
-              disabled={uploading}
+              disabled={busy}
               onClick={() =>
                 onSelect(dataset.dataset_id)
               }

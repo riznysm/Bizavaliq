@@ -31,6 +31,7 @@ The default release path is a local, same-origin build. The optional cloud path 
 | `DATABASE_URL` | Restricted PostgreSQL URL. Required in production and takes precedence over individual variables. |
 | `BIZAVALIQ_MIGRATION_URL` | Owner connection for the migration command. |
 | `BIZAVALIQ_DB_SSLROOTCERT` | Optional trusted CA bundle path for production TLS verification. |
+| `BIZAVALIQ_DEMO_MODE` | Set to `true` for the hosted demo. Limits the database to 100 accounts, four datasets per account and 500 product rows per dataset. |
 | `BIZAVALIQ_ENV` | Set to `production` for Secure cookies, HSTS, full database TLS and disabled public API docs. |
 | `BIZAVALIQ_TRUSTED_ORIGINS` | Comma-separated exact origins. Required in production. Only HTTPS origins are accepted there. |
 | `BIZAVALIQ_FRONTEND_DIR` | Directory containing a production Vite build. Set by the Docker image. |

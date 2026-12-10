@@ -4,12 +4,21 @@ from urllib.parse import urlsplit
 
 
 PRODUCTION = os.getenv("BIZAVALIQ_ENV", "development") == "production"
+DEMO_MODE = os.getenv("BIZAVALIQ_DEMO_MODE", "").lower() == "true"
+DEMO_ACCOUNT_LIMIT = 100
+DEMO_DATASET_LIMIT = 4
+DEMO_PRODUCT_LIMIT = 500
+
 LOCAL_ORIGINS = {
     "http://127.0.0.1:5173",
     "http://localhost:5173",
     "http://127.0.0.1:8000",
     "http://localhost:8000",
 }
+
+
+class DemoCapacityError(Exception):
+    """A public demo limit was reached."""
 
 
 def trusted_origins():

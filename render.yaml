@@ -9,6 +9,8 @@ services:
     envVars:
       - key: BIZAVALIQ_ENV
         value: production
+      - key: BIZAVALIQ_DEMO_MODE
+        value: "true"
       - key: BIZAVALIQ_TRUSTED_ORIGINS
         sync: false
       - key: DATABASE_URL

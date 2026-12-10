@@ -101,6 +101,7 @@ jobs:
         run: |
           umask 077
           printf 'POSTGRES_PASSWORD=%s\nDB_PASSWORD=%s\n'             "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .env
+          printf 'BIZAVALIQ_DEMO_MODE=true\n' >> .env
           docker compose build migrate
           docker compose up -d
           curl --fail --retry 30 --retry-delay 2 --retry-all-errors             http://127.0.0.1:8000/health/ready

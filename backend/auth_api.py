@@ -38,7 +38,7 @@ from backend.session_repository import (
 )
 
 
-from backend.config import PRODUCTION, trusted_origins
+from backend.config import PRODUCTION, DemoCapacityError, trusted_origins
 
 
 logger = logging.getLogger(__name__)
@@ -176,6 +176,9 @@ def register(
             payload.email,
             payload.password.get_secret_value()
         )
+
+    except DemoCapacityError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
     except ValueError as error:
 

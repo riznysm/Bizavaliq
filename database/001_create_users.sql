@@ -1,6 +1,3 @@
-
-BEGIN;
-
 CREATE TABLE IF NOT EXISTS public.app_users (
 
     user_id INTEGER
@@ -30,9 +27,3 @@ CREATE TABLE IF NOT EXISTS public.app_users (
         DEFAULT CURRENT_TIMESTAMP
 
 );
-
-GRANT SELECT, INSERT
-ON TABLE public.app_users
-TO bizavaliq_app;
-
-COMMIT;

@@ -38,6 +38,9 @@ from backend.session_repository import (
 )
 
 
+from backend.config import PRODUCTION, trusted_origins
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -49,15 +52,8 @@ router = APIRouter(
 
 COOKIE_NAME = "bizavaliq_session"
 
-COOKIE_SECURE = False
-
-
-ALLOWED_ORIGINS = {
-    "http://127.0.0.1:5173",
-    "http://localhost:5173",
-    "http://127.0.0.1:8000",
-    "http://localhost:8000"
-}
+COOKIE_SECURE = PRODUCTION
+ALLOWED_ORIGINS = frozenset(trusted_origins())
 
 
 class RegisterRequest(BaseModel):

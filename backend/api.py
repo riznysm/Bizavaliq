@@ -17,7 +17,7 @@ from fastapi.exceptions import (
     RequestValidationError
 )
 
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -36,23 +36,30 @@ from backend.auth_api import (
 )
 
 
+from backend.config import PRODUCTION, frontend_directory, trusted_origins
+from backend.database import get_connection
+from backend.request_limits import RequestLimits
+
+
 logger = logging.getLogger(__name__)
+FRONTEND_DIR = frontend_directory()
 
 
 app = FastAPI(
     title="Bizavaliq API",
     description="Business Intelligence Platform",
-    version="0.3.0"
+    version="0.3.0",
+    docs_url=None if PRODUCTION else "/docs",
+    redoc_url=None if PRODUCTION else "/redoc",
+    openapi_url=None if PRODUCTION else "/openapi.json",
 )
 
 
+app.add_middleware(RequestLimits, origins=trusted_origins(), production=PRODUCTION)
 app.add_middleware(
     CORSMiddleware,
 
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=trusted_origins(),
 
     allow_credentials=True,
 
@@ -75,7 +82,19 @@ async def prevent_private_caching(
 
     response = await call_next(request)
 
-    if request.url.path.startswith("/api/"):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if FRONTEND_DIR:
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; object-src 'none'; base-uri 'none'; "
+            "frame-ancestors 'none'; form-action 'self'"
+        )
+    if PRODUCTION:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+
+    if request.url.path.startswith(("/api/", "/health/")):
 
         response.headers[
             "Cache-Control"
@@ -113,12 +132,35 @@ async def validation_error_handler(
 
 @app.get("/")
 def home():
+    if FRONTEND_DIR:
+        return FileResponse(FRONTEND_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
     return {
         "application": "Bizavaliq",
         "message": "Turn data into decisions",
         "status": "running"
     }
+
+
+@app.get("/health/live", include_in_schema=False)
+def liveness():
+    return {"status": "ok"}
+
+
+@app.get("/health/ready", include_in_schema=False)
+def readiness():
+    try:
+        with get_connection() as connection, connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT u.user_id, s.session_id, d.owner_user_id, p.summary_id
+                FROM public.app_users u, public.user_sessions s,
+                     public.datasets d, public.product_summaries p
+                LIMIT 0
+            """)
+    except (psycopg.Error, ValueError) as error:
+        logger.warning("Database readiness check failed: %s", type(error).__name__)
+        raise HTTPException(503, "Database unavailable.") from error
+    return {"status": "ready"}
 
 
 @app.get(

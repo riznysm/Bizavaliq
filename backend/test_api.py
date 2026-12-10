@@ -4,6 +4,9 @@ import unittest
 
 from uuid import uuid4
 from decimal import Decimal
+from io import BytesIO
+
+from openpyxl import Workbook
 
 from fastapi.testclient import TestClient
 
@@ -928,6 +931,31 @@ class ApiIntegrationTests(unittest.TestCase):
             }
 
         )
+
+
+    def test_xlsx_import_persists_exact_amounts_for_owner(self):
+        self.login(self.email_a)
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.append(["name", "revenue", "expenses"])
+        worksheet.append(["Tea", 120.50, 50.25])
+        data = BytesIO()
+        workbook.save(data)
+
+        created = self.client.post(
+            "/api/datasets/upload",
+            data={"dataset_name": "Workbook test sales"},
+            files={"file": ("products.xlsx", data.getvalue())},
+            headers={"Origin": TRUSTED_ORIGIN},
+        )
+        self.assertEqual(created.status_code, 201)
+        analytics_url = created.json()["analytics_url"]
+        report = self.client.get(analytics_url)
+        self.assertEqual(report.status_code, 200)
+        self.assertEqual(Decimal(report.json()["report"]["total_profit"]), Decimal("70.25"))
+
+        self.login(self.email_b)
+        self.assertEqual(self.client.get(analytics_url).status_code, 404)
 
 
 if __name__ == "__main__":

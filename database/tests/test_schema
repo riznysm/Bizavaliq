@@ -1,0 +1,183 @@
+
+BEGIN;
+
+
+DO $$
+BEGIN
+
+    IF current_database() <> 'bizavaliq_test_db' THEN
+
+        RAISE EXCEPTION
+            'This script must run only in bizavaliq_test_db';
+
+    END IF;
+
+END $$;
+
+
+CREATE TABLE public.app_users (
+
+    user_id INTEGER
+        GENERATED ALWAYS AS IDENTITY
+        PRIMARY KEY,
+
+    full_name VARCHAR(100)
+        NOT NULL
+        CHECK (
+            char_length(trim(full_name))
+            BETWEEN 1 AND 100
+        ),
+
+    email VARCHAR(254)
+        NOT NULL
+        UNIQUE
+        CHECK (
+            email = lower(trim(email))
+            AND char_length(email) > 0
+        ),
+
+    password_hash TEXT
+        NOT NULL,
+
+    created_at TIMESTAMPTZ
+        NOT NULL
+        DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+CREATE TABLE public.datasets (
+
+    dataset_id INTEGER
+        GENERATED ALWAYS AS IDENTITY
+        PRIMARY KEY,
+
+    dataset_name VARCHAR(150)
+        NOT NULL,
+
+    owner_user_id INTEGER
+        NOT NULL
+        REFERENCES public.app_users(user_id)
+        ON DELETE RESTRICT,
+
+    created_at TIMESTAMPTZ
+        NOT NULL
+        DEFAULT CURRENT_TIMESTAMP
+
+);
+
+
+CREATE TABLE public.product_summaries (
+
+    summary_id INTEGER
+        GENERATED ALWAYS AS IDENTITY
+        PRIMARY KEY,
+
+    dataset_id INTEGER
+        NOT NULL
+        REFERENCES public.datasets(dataset_id),
+
+    product_name VARCHAR(150)
+        NOT NULL,
+
+    revenue NUMERIC(14, 2)
+        NOT NULL
+        CHECK (
+            revenue BETWEEN 0
+            AND 999999999999.99
+        ),
+
+    expenses NUMERIC(14, 2)
+        NOT NULL
+        CHECK (
+            expenses BETWEEN 0
+            AND 999999999999.99
+        ),
+
+    UNIQUE (
+        dataset_id,
+        product_name
+    )
+
+);
+
+
+CREATE TABLE public.user_sessions (
+
+    session_id BIGINT
+        GENERATED ALWAYS AS IDENTITY
+        PRIMARY KEY,
+
+    user_id INTEGER
+        NOT NULL
+        REFERENCES public.app_users(user_id)
+        ON DELETE CASCADE,
+
+    token_hash CHAR(64)
+        NOT NULL
+        UNIQUE,
+
+    created_at TIMESTAMPTZ
+        NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    expires_at TIMESTAMPTZ
+        NOT NULL,
+
+    CHECK (
+        expires_at > created_at
+    )
+
+);
+
+
+CREATE INDEX idx_datasets_owner
+
+ON public.datasets (
+    owner_user_id,
+    dataset_id
+);
+
+
+CREATE INDEX idx_sessions_user_id
+
+ON public.user_sessions(user_id);
+
+
+CREATE INDEX idx_sessions_expires_at
+
+ON public.user_sessions(expires_at);
+
+
+GRANT CONNECT
+
+ON DATABASE bizavaliq_test_db
+
+TO bizavaliq_app;
+
+
+GRANT USAGE
+
+ON SCHEMA public
+
+TO bizavaliq_app;
+
+
+GRANT SELECT, INSERT
+
+ON TABLE
+    public.app_users,
+    public.datasets,
+    public.product_summaries
+
+TO bizavaliq_app;
+
+
+GRANT SELECT, INSERT, DELETE
+
+ON TABLE public.user_sessions
+
+TO bizavaliq_app;
+
+
+COMMIT;

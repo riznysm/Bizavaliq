@@ -1,0 +1,50 @@
+name: bizavaliq
+
+services:
+
+  frontend:
+
+    build:
+      context: ./frontend
+
+      args:
+        VITE_API_URL: http://127.0.0.1:8000
+
+    ports:
+      - "127.0.0.1:5173:80"
+
+    restart: unless-stopped
+
+
+  backend:
+
+    profiles:
+      - full
+
+    build:
+      context: .
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    env_file:
+      - path: .env
+        required: false
+
+    environment:
+
+      DB_HOST: host.docker.internal
+
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+      RAG_DATABASE_URL: ${RAG_DATABASE_URL:-}
+
+      BIZAVALIQ_CLOUD_AI: ${BIZAVALIQ_CLOUD_AI:-false}
+
+      BIZAVALIQ_VECTOR_ENABLED: ${BIZAVALIQ_VECTOR_ENABLED:-false}
+
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-}
+
+    restart: unless-stopped

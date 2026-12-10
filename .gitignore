@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+.venv-*/
+venv/
+venv-*/
+env/
+
+# Frontend
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+.npmrc
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Secrets and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials.json
+service-account.json
+
+# Private business data
+data/
+uploads/
+exports/
+backups/
+*.dump
+*.backup
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Testing reports
+test-results/
+playwright-report/
+coverage/
+
+# Local archives
+*.zip
+*.7z
+*.tar.gz

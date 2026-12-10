@@ -1,8 +1,8 @@
 # Bizavaliq release review and progress
 
-**Baseline** · `31ada5f79b8a62260b250883596c4f9c6ea3a454`  
-**Review branch** · `codex/bizavaliq-release`  
-**Reviewed** · 10 December 2026
+- **Baseline** · `31ada5f79b8a62260b250883596c4f9c6ea3a454`
+- **Review branch** · `codex/bizavaliq-release`
+- **Reviewed** · 10 December 2026
 
 GitHub reported that the repository was already public. Its `main` and `release/v1.0` pointed to the baseline, and GitHub confirmed the baseline push CI workflow completed successfully. The current branch is local. Public push and pull request require Rizny's explicit approval.
 
@@ -26,7 +26,7 @@ GitHub reported that the repository was already public. Its `main` and `release/
 | Backend suite | 81 passed, including real CSV/XLSX imports, exact money values, authorization, invalid inputs, forecasting, local retrieval, and session lifecycle. Pytest also reported ten passing subtests and an upstream TestClient deprecation warning. |
 | Live HTTP suite | 18 passed, one live cloud-AI test skipped by design. Separately exercised the user-supplied historical CSV path and confirmed that the account and imported dataset were still available after restarting the app. |
 | Local production profile | HTTPS with a disposable trusted certificate. Verified Secure/HttpOnly/SameSite cookies, revocation, origin handling, HSTS, CSP, auth throttling, database TLS/CA checks, and restricted database grants. |
-| Browser | Two Chromium scenarios passed. Tested signed-out and private workspace flows, responsive reflow at 1440, 768, 360 and 320 CSS px, light/dark modes, CSV export, print/PDF, sample forecast, local knowledge, logout, and automated axe WCAG rules on the exercised views. Screenshots are in `docs/screenshots/`. |
+| Browser | Two Chromium scenarios passed. Browser verification included signed-out and private workspace flows, responsive reflow at 1440, 768, 360 and 320 CSS px, light/dark modes, CSV export and Chromium-generated PDF output, sample forecast, local knowledge, logout, and automated axe WCAG rules on the exercised views. Screenshots are in `docs/screenshots/`. |
 | Security tooling | Python dependency audit and npm audit reported no known vulnerabilities for checked dependencies. Gitleaks scanned the tracked snapshot and reachable Git history; no findings. The tracked sample and screenshot contents were reviewed as synthetic. Automated scanning has coverage limits. |
 | Configuration | Docker Compose config and actionlint passed. Docker runtime could not be started in this environment because its socket and mount operations were denied. |
 

@@ -2,102 +2,114 @@ name: Bizavaliq CI
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
   pull_request:
-    branches:
-      - main
-
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-
   backend:
-
-    name: Backend quality and tests
-
     runs-on: ubuntu-latest
-
     timeout-minutes: 15
-
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: bizavaliq_test_db
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
-
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Python
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
         with:
-          python-version: "3.14"
-
-      - name: Install dependencies
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements.runtime.txt
+      - run: python -m pip install -r requirements.runtime.txt
+      - run: python -m compileall -q backend
+      - name: Migrate and run backend tests using the restricted role
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ job.services.postgres.ports[5432] }}
+          DB_NAME: bizavaliq_test_db
+          DB_USER: bizavaliq_app
         run: |
-          python -m pip install \
-            -r requirements.runtime.txt
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export BIZAVALIQ_MIGRATION_URL="postgresql://postgres@${DB_HOST}:${DB_PORT}/${DB_NAME}"
+          python - <<'PY'
+          from os import environ
+          from psycopg import connect, sql
 
-      - name: Validate Python syntax
+          with connect(environ["BIZAVALIQ_MIGRATION_URL"]) as owner:
+              owner.execute(
+                  sql.SQL("CREATE ROLE bizavaliq_app LOGIN PASSWORD {}").format(
+                      sql.Literal(environ["DB_PASSWORD"])
+                  )
+              )
+          PY
+          python -m backend.setup_database
+          python -m backend.setup_database
+          python -m unittest             backend.test_api backend.test_assistant_service             backend.test_business_analysis backend.test_deployment             backend.test_rag backend.test_release backend.test_sample_assistant             backend.test_security backend.test_sessions
+      - name: Audit runtime Python dependencies
         run: |
-          python -m compileall -q backend
-
-      - name: Test business analytics
-        run: |
-          python -m unittest \
-            backend.test_business_analysis -v
-
+          python -m pip install pip-audit
+          python -m pip_audit -r requirements.runtime.txt
 
   frontend:
-
-    name: Frontend quality and build
-
     runs-on: ubuntu-latest
-
     timeout-minutes: 15
-
     defaults:
       run:
         working-directory: frontend
-
     steps:
-
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      - uses: actions/checkout@v7
         with:
-          node-version: "24"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Validate code quality
-        run: npm run lint
-
-      - name: Build frontend
-        run: npm run build
-
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm audit --audit-level=high
 
   docker:
-
-    name: Docker image validation
-
     runs-on: ubuntu-latest
-
     timeout-minutes: 20
-
-    needs:
-      - backend
-      - frontend
-
+    needs: [backend, frontend]
     steps:
-
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Build application images
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Start a fresh Compose stack
         run: |
-          docker compose --profile full build
+          umask 077
+          printf 'POSTGRES_PASSWORD=%s\nDB_PASSWORD=%s\n'             "$(openssl rand -hex 24)" "$(openssl rand -hex 24)" > .env
+          docker compose build migrate
+          docker compose up -d
+          curl --fail --retry 30 --retry-delay 2 --retry-all-errors             http://127.0.0.1:8000/health/ready
+      - name: Exercise the running image in Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Clean up the isolated stack
+        if: always()
+        run: docker compose down -v

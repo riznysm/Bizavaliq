@@ -5,6 +5,7 @@ from email_validator import (
 )
 
 from backend.database import get_connection
+from backend.config import DEMO_MODE, DEMO_ACCOUNT_LIMIT, DemoCapacityError
 
 from backend.security import (
     hash_password,
@@ -88,6 +89,13 @@ def create_account(
     with get_connection() as connection:
 
         with connection.cursor() as cursor:
+
+            if DEMO_MODE:
+                # Serialize the quota check and insert across public demo requests.
+                cursor.execute("SELECT pg_advisory_xact_lock(813331002)")
+                cursor.execute("SELECT count(*) FROM public.app_users")
+                if cursor.fetchone()[0] >= DEMO_ACCOUNT_LIMIT:
+                    raise DemoCapacityError("The public demo has reached its account limit.")
 
             cursor.execute(
                 """

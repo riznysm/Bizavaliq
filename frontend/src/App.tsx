@@ -86,7 +86,8 @@ function AccountMenu({
 
     <details className="account-menu">
 
-      <summary aria-label="Account menu">
+      <summary>
+        <span className="account-menu-label">Account menu</span>
 
         <span
           className="account-avatar"

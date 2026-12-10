@@ -1,5 +1,3 @@
-BEGIN;
-
 CREATE TABLE IF NOT EXISTS public.user_sessions (
 
     session_id BIGINT
@@ -33,11 +31,3 @@ ON public.user_sessions(user_id);
 
 CREATE INDEX IF NOT EXISTS idx_sessions_expires_at
 ON public.user_sessions(expires_at);
-
-
-GRANT SELECT, INSERT, DELETE
-ON TABLE public.user_sessions
-TO bizavaliq_app;
-
-
-COMMIT;

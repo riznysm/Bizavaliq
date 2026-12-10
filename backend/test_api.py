@@ -4,6 +4,10 @@ import unittest
 
 from uuid import uuid4
 from decimal import Decimal
+from io import BytesIO
+from unittest.mock import patch
+
+from openpyxl import Workbook
 
 from fastapi.testclient import TestClient
 
@@ -928,6 +932,60 @@ class ApiIntegrationTests(unittest.TestCase):
             }
 
         )
+
+
+    def test_xlsx_import_persists_exact_amounts_for_owner(self):
+        self.login(self.email_a)
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.append(["name", "revenue", "expenses"])
+        worksheet.append(["Tea", 120.50, 50.25])
+        data = BytesIO()
+        workbook.save(data)
+
+        created = self.client.post(
+            "/api/datasets/upload",
+            data={"dataset_name": "Workbook test sales"},
+            files={"file": ("products.xlsx", data.getvalue())},
+            headers={"Origin": TRUSTED_ORIGIN},
+        )
+        self.assertEqual(created.status_code, 201)
+        analytics_url = created.json()["analytics_url"]
+        report = self.client.get(analytics_url)
+        self.assertEqual(report.status_code, 200)
+        self.assertEqual(Decimal(report.json()["report"]["total_profit"]), Decimal("70.25"))
+
+        self.login(self.email_b)
+        self.assertEqual(self.client.get(analytics_url).status_code, 404)
+
+
+    def test_demo_capacity_rejects_registration_at_limit(self):
+        with patch("backend.account_repository.DEMO_MODE", True), patch(
+            "backend.account_repository.DEMO_ACCOUNT_LIMIT", 1
+        ):
+            response = self.client.post(
+                "/api/auth/register",
+                json={
+                    "full_name": "Capacity Test",
+                    "email": f"capacity-{uuid4()}@example.com",
+                    "password": TEST_PASSWORD,
+                },
+                headers={"Origin": TRUSTED_ORIGIN},
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("account limit", response.json()["detail"])
+
+    def test_demo_capacity_rejects_excess_products_and_datasets(self):
+        self.login(self.email_a)
+        with patch("backend.repository.DEMO_MODE", True):
+            with patch("backend.repository.DEMO_PRODUCT_LIMIT", 1):
+                products = self.upload()
+            with patch("backend.repository.DEMO_DATASET_LIMIT", 1):
+                datasets = self.upload()
+        self.assertEqual(products.status_code, 409)
+        self.assertIn("products", products.json()["detail"])
+        self.assertEqual(datasets.status_code, 409)
+        self.assertIn("datasets", datasets.json()["detail"])
 
 
 if __name__ == "__main__":

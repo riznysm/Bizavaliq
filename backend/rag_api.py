@@ -4,9 +4,11 @@ from time import monotonic
 from typing import Literal
 
 from fastapi import Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend.advanced_api import app
+from backend.api import FRONTEND_DIR
 
 from backend.auth_api import (
     CurrentUser,
@@ -116,3 +118,6 @@ def knowledge_assistant(
         question,
         mode="cloud",
     )
+
+if FRONTEND_DIR:
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR), name="frontend")

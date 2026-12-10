@@ -1,6 +1,6 @@
+import { API_URL } from './api'
 import { useEffect, useRef, useState } from 'react'
 
-import ExternalAnalysisGuide from './ExternalAnalysisGuide'
 
 type RevenuePoint = {
   date: string
@@ -49,11 +49,6 @@ type QuestionId =
   | 'profit'
   | 'loss'
   | 'improve'
-
-const API_URL = (
-  import.meta.env.VITE_API_URL ??
-  'http://127.0.0.1:8000'
-).replace(/\/+$/, '')
 
 const QUESTIONS: {
   id: QuestionId
@@ -277,8 +272,7 @@ function ForecastResults({
         <h2>Revenue forecast</h2>
 
         <p>
-          Expected revenue based on historical
-          business performance.
+          {analysis.source} · {analysis.history.length} months analysed
         </p>
       </div>
 
@@ -880,16 +874,6 @@ export default function AnalyticsPanel() {
           </p>
         )}
 
-        {analysis && (
-          <div className="notice neutral">
-            <strong>{analysis.source}</strong>
-
-            <p>
-              {analysis.history.length} months
-              analysed successfully.
-            </p>
-          </div>
-        )}
       </section>
 
       {analysis && (
@@ -909,8 +893,6 @@ export default function AnalyticsPanel() {
       )}
 
       <BusinessAssistant />
-
-      <ExternalAnalysisGuide />
     </div>
   )
 }

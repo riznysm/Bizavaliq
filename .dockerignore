@@ -22,7 +22,12 @@ exports
 backups
 secrets
 
-frontend
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+docs
 .vscode
 .idea
 

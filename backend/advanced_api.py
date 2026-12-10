@@ -1,4 +1,5 @@
 from fastapi import (
+    Depends,
     File,
     HTTPException,
     Query,
@@ -6,7 +7,7 @@ from fastapi import (
 )
 
 from backend.ml_api import app
-from backend.api import CurrentUser
+from backend.auth_api import CurrentUser, require_trusted_origin
 
 from backend.ml.prepare_sales_data import (
     generate_historical_data,
@@ -38,7 +39,7 @@ def analyze_demo(
     }
 
 
-@app.post("/api/analytics/history")
+@app.post("/api/analytics/history", dependencies=[Depends(require_trusted_origin)])
 def analyze_history(
     user: CurrentUser,
 

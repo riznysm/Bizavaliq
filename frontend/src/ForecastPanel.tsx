@@ -1,3 +1,4 @@
+import { API_URL } from './api'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
@@ -19,11 +20,6 @@ type KnowledgeResponse = {
   notice: string
 }
 
-const API_URL = (
-  import.meta.env.VITE_API_URL ??
-  'http://127.0.0.1:8000'
-).replace(/\/+$/, '')
-
 const SUGGESTIONS = [
   'How can I improve business profit?',
   'Why is cash flow important?',
@@ -32,12 +28,8 @@ const SUGGESTIONS = [
 ]
 
 function KnowledgeAssistant() {
-  const [mode, setMode] =
-    useState<AnswerMode>('local')
-
   const [question, setQuestion] = useState('')
   const [submitted, setSubmitted] = useState('')
-  const [consent, setConsent] = useState(false)
 
   const [result, setResult] =
     useState<KnowledgeResponse | null>(null)
@@ -52,9 +44,7 @@ function KnowledgeAssistant() {
     return () => requestRef.current?.abort()
   }, [])
 
-  const canAsk =
-    !loading &&
-    (mode === 'local' || consent)
+  const canAsk = !loading
 
   async function ask(text: string) {
     const value = text.trim()
@@ -89,8 +79,7 @@ function KnowledgeAssistant() {
 
           body: JSON.stringify({
             question: value,
-            mode,
-            consent: mode === 'cloud' && consent
+            mode: 'local'
           }),
 
           signal: controller.signal
@@ -161,8 +150,7 @@ function KnowledgeAssistant() {
         </h2>
 
         <p>
-          Practical guidance for better
-          business decisions.
+          Search the built-in knowledge library for general business guidance.
         </p>
       </div>
 
@@ -170,68 +158,6 @@ function KnowledgeAssistant() {
         className="upload-form"
         onSubmit={handleSubmit}
       >
-        <label htmlFor="answer-mode">
-          Answer mode
-        </label>
-
-        <select
-          id="answer-mode"
-          value={mode}
-          disabled={loading}
-          onChange={event => {
-            setMode(event.target.value as AnswerMode)
-            setConsent(false)
-            setResult(null)
-            setError('')
-          }}
-        >
-          <option value="local">
-            Local knowledge
-          </option>
-
-          <option value="cloud">
-            Enhanced AI
-          </option>
-        </select>
-
-        {mode === 'local' ? (
-          <p className="muted">
-            Searches the built-in business knowledge
-            library without sending your question
-            to an external AI provider.
-          </p>
-        ) : (
-          <div className="notice neutral">
-            <strong>Online AI and privacy</strong>
-
-            <p>
-              Questions may be processed by Google Gemini.
-              Free AI service data may be used to improve
-              Google products. Do not include confidential
-              or personal information.
-            </p>
-
-            <p>
-              Local guidance remains available if
-              the online service cannot respond.
-            </p>
-
-            <label className="filter">
-              <input
-                type="checkbox"
-                checked={consent}
-                disabled={loading}
-                onChange={event =>
-                  setConsent(event.target.checked)
-                }
-              />
-
-              I agree to send my non-confidential
-              question to Google Gemini.
-            </label>
-          </div>
-        )}
-
         <label htmlFor="knowledge-question">
           What would you like to understand?
         </label>

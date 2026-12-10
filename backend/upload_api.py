@@ -22,6 +22,7 @@ from fastapi import (
     HTTPException
 )
 
+from backend.config import DemoCapacityError
 from backend.data_loader import load_products
 
 from backend.repository import save_dataset
@@ -156,6 +157,9 @@ def upload_dataset(
             )
         }
 
+
+    except DemoCapacityError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
     except (
         ValueError,

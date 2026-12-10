@@ -28,13 +28,21 @@ The release branch is public in [pull request #1](https://github.com/riznysm/Biz
 | Local production profile | HTTPS with a disposable trusted certificate. Verified Secure/HttpOnly/SameSite cookies, revocation, origin handling, HSTS, CSP, auth throttling, database TLS/CA checks, and restricted database grants. |
 | Browser | Two Chromium scenarios passed. Browser verification included signed-out and private workspace flows, one-click sample selection and import, responsive reflow at 1440, 768, 360 and 320 CSS px, light/dark modes, CSV export and Chromium-generated PDF output, sample forecast, local knowledge, logout, and automated axe WCAG rules on the exercised views. Screenshots are in `docs/screenshots/`. |
 | Security tooling | Python dependency audit and npm audit reported no known vulnerabilities for checked dependencies. Gitleaks scanned the tracked snapshot and reachable Git history; no findings. The tracked sample and screenshot contents were reviewed as synthetic. Automated scanning has coverage limits. |
-| Configuration | Docker Compose config and actionlint passed locally. [GitHub Actions](https://github.com/riznysm/Bizavaliq/actions/runs/48543975513) built the Docker image, started a fresh Compose database and app, and passed both Chromium scenarios. |
+| Configuration | Docker Compose config and actionlint passed locally. [GitHub Actions](https://github.com/riznysm/Bizavaliq/actions/runs/48547395130) built the Docker image, started a fresh Compose database and app with demo limits enabled, and passed both Chromium scenarios. |
 
-## Release decision
+## Final project review
 
-The local source installation is suitable for synthetic demonstrations. A separate Neon Free PostgreSQL project in Singapore contains all five migrations. A transaction verified the restricted role's dataset and session permissions and rolled back the synthetic rows. The role stays disabled until deployment is authorized. The Render blueprint uses a Free instance and protects its database with demo-specific registration and import limits.
+| Area | Finding |
+|---|---|
+| First use | The verified ZIP includes the README, the Compose file, and placeholder settings. A new user can register locally, sign in, and select the bundled CSV without preparing a dataset. |
+| Authentication and isolation | Local HTTPS tests verified cookie flags, origin checks and session revocation. PostgreSQL-backed API tests verified cross-account isolation and ownership of imported CSV and XLSX records. |
+| Analytics and exports | Financial calculations, historical forecasting, and local knowledge passed their tests. Browser checks exercised CSV download and PDF rendering. Synthetic forecasting results do not establish accuracy on real business data. |
+| Demo controls | The demo profile limits registrations to 100 accounts, each account to four datasets, and each dataset to 500 products. API tests reject excess accounts and imports. The Docker browser job ran with demo mode enabled. |
+| Cloud database | The separate Neon Free project in Singapore contains all five migrations. A smoke transaction exercised the restricted role's import and session permissions and rolled back its records. |
+| Deployment blocker | Render returned HTTP 402 for the Free service request and required payment information. No service was created. The database runtime role was returned to `NOLOGIN` with no password. There is no verified public URL or Render-to-Neon runtime connection. |
+| Public deployment readiness | Local and container checks passed. Public HTTPS, real hosting memory and cold starts, end-to-end browser workflows on Render, and deployment at the actual plan limits still require verification. The PR remains a draft. |
 
-Keep cloud AI disabled and use synthetic demo data. Rotate any local PostgreSQL password previously shared outside the runtime configuration. Consult the [free hosting runbook](deployment.md) and [security limitations](security.md) when maintaining the demo.
+Use synthetic data when recording or sharing the app. Keep cloud AI disabled. See the [hosting runbook](deployment.md) and [security limitations](security.md).
 
 ## Resume checklist
 
@@ -45,4 +53,5 @@ Keep cloud AI disabled and use synthetic demo data. Rotate any local PostgreSQL 
 - [x] Push the approved release branch and open the draft pull request.
 - [x] Confirm GitHub Actions and Docker runtime results.
 - [x] Provision and verify the restricted Neon database.
-- [ ] Obtain explicit approval to store the restricted Neon credential in Render, then deploy the demo and run the public HTTPS checks.
+- [x] Attempt the authorized Render Free deployment and stop when payment information is required.
+- [ ] Confirm Free provisioning without payment details, then deploy and run the public HTTPS checks.

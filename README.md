@@ -122,6 +122,12 @@ From the frontend folder, use `npm.cmd run lint` and `npm.cmd run build` on Wind
 | The hosted sign-in cookie is missing | Use HTTPS and the final canonical origin. |
 | Compose fails on an initialized volume after a password edit | The initial credentials are already stored in PostgreSQL. Change the role password and synchronize the environment setting. |
 
+## Hosted demo status
+
+There is no public demo URL. Render required payment information to create the Free web service in this workspace, so deployment stopped before the app went live. The local Docker setup above runs the full application independently of Render or Neon.
+
+The hosting configuration is in [render.yaml](render.yaml), and the [deployment guide](docs/deployment.md) covers service limits and the checks required before adding a live URL.
+
 ## Limitations and next steps
 
 The assistant searches a curated knowledge library, and sample questions refer to synthetic data. Model error depends on the input time series and cannot guarantee future performance. Public registration lacks email verification, MFA, and account recovery. The hosted demo configuration limits registrations and imports. Self-service account and dataset deletion are future work. Use synthetic data for public demonstrations.
